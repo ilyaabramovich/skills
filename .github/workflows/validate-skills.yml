@@ -1,0 +1,58 @@
+name: Validate Skills
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**/SKILL.md'
+      - '_template/**/SKILL.md'
+      - '.github/workflows/validate-skills.yml'
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SKILL.md frontmatter and structure
+        run: |
+          python3 - <<'EOF'
+          import glob, os, re, sys
+
+          files = sorted(glob.glob("skills/**/SKILL.md", recursive=True) + glob.glob("_template/**/SKILL.md", recursive=True))
+          assert files, "No SKILL.md files found"
+
+          errors = []
+          for path in files:
+              text = open(path, encoding="utf-8").read()
+              if not text.startswith("---\n"):
+                  errors.append(f"{path}: missing opening YAML frontmatter")
+                  continue
+              parts = text.split("---\n", 2)
+              if len(parts) < 3:
+                  errors.append(f"{path}: malformed YAML frontmatter")
+                  continue
+              fm = parts[1]
+              name_match = re.search(r"^name:\s*([a-z0-9-]+)\s*$", fm, re.M)
+              desc_match = re.search(r"^description:\s*(.+)\s*$", fm, re.M)
+              # Agent Skills spec: https://agentskills.io/specification
+              if not name_match:
+                  errors.append(f"{path}: missing or invalid 'name' (must be lowercase letters, numbers, hyphens)")
+              elif name_match.group(1) != os.path.basename(os.path.dirname(path)):
+                  errors.append(f"{path}: 'name' must match folder name")
+              elif len(name_match.group(1)) > 64:
+                  errors.append(f"{path}: 'name' exceeds 64 chars")
+              if not desc_match:
+                  errors.append(f"{path}: missing 'description'")
+              elif len(desc_match.group(1)) > 200:
+                  # spec allows 1024, but Claude.ai rejects uploads over 200
+                  errors.append(f"{path}: 'description' exceeds 200 chars (Claude.ai limit)")
+              if "## Steps" not in parts[2]:
+                  errors.append(f"{path}: missing '## Steps' section")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"Validated {len(files)} skill file(s) successfully.")
+          EOF
