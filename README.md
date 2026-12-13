@@ -6,7 +6,6 @@ Reusable skills for AI agents. They follow the open [Agent Skills](https://agent
 
 ```text
 skills/<skill-name>/SKILL.md     # one folder per skill
-_template/my-new-skill/SKILL.md  # starting point for a new skill
 .github/workflows/validate-skills.yml
 ```
 
@@ -36,7 +35,7 @@ Turn on the connectors the skill needs, such as maps, calendar, or tasks. Then t
 
 ## Add a skill
 
-1. `cp -r _template/my-new-skill skills/<skill-name>`
+1. `cp -r skills/location-aware-scheduler skills/<skill-name>`, then rewrite its `SKILL.md`
 2. Use lowercase hyphen-case for the folder name, and make the frontmatter `name` match the folder name exactly.
 3. Write the `description` so it says what the skill does and when to use it, in 200 characters or fewer (Claude.ai's limit). Agents read only this field to decide whether to load the skill.
 4. Describe tools by what they do ("a calendar tool"), not by vendor, unless the skill really only works with one service.

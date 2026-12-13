@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - 'skills/**/SKILL.md'
-      - '_template/**/SKILL.md'
       - '.github/workflows/validate-skills.yml'
   push:
     branches:
@@ -20,7 +19,7 @@ jobs:
           python3 - <<'EOF'
           import glob, os, re, sys
 
-          files = sorted(glob.glob("skills/**/SKILL.md", recursive=True) + glob.glob("_template/**/SKILL.md", recursive=True))
+          files = sorted(glob.glob("skills/**/SKILL.md", recursive=True))
           assert files, "No SKILL.md files found"
 
           errors = []
